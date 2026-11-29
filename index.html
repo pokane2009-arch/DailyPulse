@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Daily Pulse — Modern News & Analysis</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & Newsreader (for editorial headlines) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Configuration for Dark Mode & Typography -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-brand-600 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- STICKY TOP NAVIGATION BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Top Row: Logo, Search Bar, Saved Drawer Trigger, Dark Mode Toggle -->
+      <div class="flex flex-wrap items-center justify-between gap-4 py-3.5">
+        
+        <!-- Brand Logo & Title -->
+        <a href="#" id="logo-reset" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm group-hover:bg-brand-700 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
+              <path d="M18 14h-8"/>
+              <path d="M15 18h-5"/>
+              <path d="M10 6h8v4h-8V6Z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">The Daily Pulse</span>
+            <span class="hidden md:inline-block ml-2 text-xs font-medium uppercase tracking-widest text-slate-400 dark:text-slate-500 border-l border-slate-300 dark:border-slate-700 pl-2" id="current-date-display"></span>
+          </div>
+        </a>
+
+        <!-- Search Input & Action Buttons -->
+        <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto order-3 sm:order-2">
+          <!-- Search Input -->
+          <div class="relative flex-1 sm:w-64 md:w-72">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input 
+              type="text" 
+              id="search-input" 
+              placeholder="Search headlines, topics..." 
+              aria-label="Search articles"
+              class="w-full pl-10 pr-8 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none transition-all"
+            />
+            <button 
+              id="clear-search-btn" 
+              aria-label="Clear search"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded-lg"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Controls: Saved Articles Button & Theme Toggle -->
+        <div class="flex items-center gap-2 order-2 sm:order-3">
+          <!-- Saved Articles Drawer Button -->
+          <button 
+            id="open-saved-btn" 
+            class="relative inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
+            aria-label="View Saved Articles"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand-600 dark:text-brand-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v17l-7-4-7 4V4z"/>
+            </svg>
+            <span class="hidden sm:inline">Saved</span>
+            <span id="saved-count-badge" class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-xs font-bold rounded-full bg-brand-600 text-white">0</span>
+          </button>
+
+          <!-- Dark/Light Theme Toggle Button -->
+          <button 
+            id="theme-toggle-btn" 
+            class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
+            aria-label="Toggle Dark Mode"
+            title="Toggle Dark/Light Theme"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Navigation Bar -->
+      <nav aria-label="News Categories" class="flex items-center gap-1.5 overflow-x-auto py-2.5 border-t border-slate-100 dark:border-slate-800/80 no-scrollbar">
+        <button data-category="All" class="category-tab active px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm">
+          All Stories
+        </button>
+        <button data-category="Technology" class="category-tab px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800">
+          Technology
+        </button>
+        <button data-category="Science" class="category-tab px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800">
+          Science
+        </button>
+        <button data-category="World" class="category-tab px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800">
+          World
+        </button>
+        <button data-category="Culture" class="category-tab px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800">
+          Culture
+        </button>
+        <button data-category="Business" class="category-tab px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800">
+          Business
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT AREA                                                     -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    
+    <!-- Active Filter / Search Status Banner (Hidden by default) -->
+    <div id="filter-status-bar" class="hidden mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800/50">
+      <div class="flex items-center gap-2 text-sm text-brand-900 dark:text-brand-200">
+        <span class="font-semibold" id="filter-status-text">Showing filtered results</span>
+      </div>
+      <button id="reset-filters-btn" class="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400 hover:underline">
+        Clear Filters
+      </button>
+    </div>
+
+    <!-- HERO / FEATURED TOP STORY SECTION -->
+    <section id="hero-section" aria-label="Featured Top Story" class="mb-10">
+      <!-- Populated dynamically via JS -->
+    </section>
+
+    <!-- SECTION HEADER FOR NEWS GRID -->
+    <div class="flex items-center justify-between mb-6 pb-2 border-b border-slate-200 dark:border-slate-800">
+      <h2 id="grid-heading" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+        Latest Briefing
+      </h2>
+      <span id="article-counter" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+    </div>
+
+    <!-- RESPONSIVE MULTI-COLUMN GRID OF NEWS CARDS -->
+    <section id="articles-grid" aria-label="News Articles Feed" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+      <!-- Populated dynamically via JS -->
+    </section>
+
+    <!-- EMPTY STATE (Shown when search/filter matches zero articles) -->
+    <div id="empty-state" class="hidden py-16 px-4 text-center rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 my-6">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">No matching stories found</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
+        We couldn't find any articles matching your current search query or category filter. Try adjusting your keywords.
+      </p>
+      <button id="empty-reset-btn" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium transition-colors">
+        View All Stories
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="mt-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-serif font-bold text-slate-800 dark:text-slate-200 text-base">The Daily Pulse</span>
+        <span>&copy; 2026 Independent Digital Journalism.</span>
+      </div>
+      <p class="text-xs text-slate-400 dark:text-slate-500">
+        Curated stories across Technology, Science, World, Culture &amp; Business.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE ARTICLE READER MODAL                                      -->
+  <!-- ===================================================================== -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/70 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="modal-headline">
+    <div class="relative max-w-3xl mx-auto my-4 sm:my-8 bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transition-all">
+      
+      <!-- Sticky Modal Top Action Bar -->
+      <div class="sticky top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-3.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-100 dark:border-slate-800">
+        <span id="modal-category-pill" class="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300">
+          Category
+        </span>
+        
+        <div class="flex items-center gap-2">
+          <!-- Modal Bookmark Toggle -->
+          <button id="modal-bookmark-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+            <svg id="modal-bookmark-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+            </svg>
+            <span id="modal-bookmark-label">Save</span>
+          </button>
+
+          <!-- Modal Share Button -->
+          <button id="modal-share-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
+            </svg>
+            <span>Share</span>
+          </button>
+
+          <!-- Close Modal Button -->
+          <button id="close-modal-btn" aria-label="Close Reader" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors ml-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Article Reader Content -->
+      <article class="px-5 sm:px-10 py-6 sm:py-8">
+        <h1 id="modal-headline" class="font-serif text-2xl sm:text-4xl font-bold leading-tight text-slate-900 dark:text-white mb-4">
+          Article Headline
+        </h1>
+
+        <p id="modal-summary" class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6 font-medium">
+          Article lead summary text goes here.
+        </p>
+
+        <!-- Author & Metadata Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 py-4 mb-6 border-y border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-3">
+            <div id="modal-author-avatar" class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">
+              JD
+            </div>
+            <div>
+              <div id="modal-author-name" class="text-sm font-bold text-slate-900 dark:text-white">Author Name</div>
+              <div id="modal-author-role" class="text-xs text-slate-500 dark:text-slate-400">Senior Correspondent</div>
+            </div>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2">
+            <span id="modal-timestamp">2 hours ago</span>
+            <span>&bull;</span>
+            <span id="modal-readtime" class="font-medium text-slate-700 dark:text-slate-300">5 min read</span>
+          </div>
+        </div>
+
+        <!-- Hero Image inside Reader -->
+        <figure class="mb-8 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <img id="modal-image" src="" alt="" class="w-full h-64 sm:h-80 object-cover" />
+          <figcaption id="modal-caption" class="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700">
+            Image caption
+          </figcaption>
+        </figure>
+
+        <!-- Full Body Paragraphs -->
+        <div id="modal-body" class="space-y-5 text-base sm:text-[17px] leading-relaxed text-slate-800 dark:text-slate-200">
+          <!-- Paragraphs injected via JS -->
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SAVED ARTICLES SLIDE-OVER DRAWER                                      -->
+  <!-- ===================================================================== -->
+  <div id="saved-drawer-backdrop" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs transition-opacity" aria-hidden="true"></div>
+  <aside id="saved-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col" aria-label="Saved Articles Drawer">
+    
+    <!-- Drawer Header -->
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-brand-600 dark:text-brand-400" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v17l-7-4-7 4V4z"/>
+        </svg>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Reading List</h2>
+        <span id="drawer-count-pill" class="px-2 py-0.5 text-xs font-bold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0</span>
+      </div>
+      <button id="close-drawer-btn" aria-label="Close Reading List" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer List Container -->
+    <div id="saved-articles-list" class="flex-1 overflow-y-auto p-5 space-y-4">
+      <!-- Saved items injected via JS -->
+    </div>
+
+    <!-- Drawer Footer -->
+    <div id="saved-drawer-footer" class="hidden p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
+      <button id="clear-all-saved-btn" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 transition-colors">
+        Clear All Saved Stories
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION BANNER (Replaces alert() for clean UX feedback)    -->
+  <!-- ===================================================================== -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xl text-sm font-medium">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Mock News Dataset across 5 core categories:
+     * Technology, Science, World, Culture, Business.
+     * Includes rich full-text paragraphs, reliable placeholder graphics with fallbacks,
+     * author credentials, and realistic read times.
+     */
+    const ARTICLES_DATA = [
+      {
+        id: 'art-101',
+        featured: true,
+        category: 'Technology',
+        headline: 'Next-Generation Photonic Chips Promise Tenfold Leap in AI Data Center Efficiency',
+        summary: 'Researchers have demonstrated a commercially scalable silicon-photonics interconnect that replaces copper wiring with pulsed laser light, slashing thermal overhead and energy consumption across massive compute clusters.',
+        author: 'Elena Vance',
+        authorRole: 'Chief Technology Correspondent',
+        source: 'The Daily Pulse',
+        timestamp: '2 hours ago',
+        readTime: '6 min read',
+        image: 'https://placehold.co/1200x650/0f172a/38bdf8?text=Silicon+Photonics+Wafer+Architecture',
+        imageCaption: 'A prototype optical interconnect wafer undergoing laser alignment testing in Zurich.',
+        body: [
+          'As artificial intelligence models scale toward trillions of parameters, the primary bottleneck in modern computing is no longer raw processor speed—it is the energy required to shuttle data between chips. Traditional copper interconnects generate substantial heat and suffer from signal degradation over even short distances inside server racks.',
+          'This week, a consortium of hardware engineers and optical physicists unveiled a breakthrough silicon-photonics transceiver manufactured using standard semiconductor foundry processes. By encoding data into multiple wavelengths of infrared light simultaneously, the chip achieves bandwidth densities previously thought impossible outside specialized laboratory environments.',
+          'Early benchmark trials conducted across a 4,000-node cluster demonstrated a 78% reduction in interconnect power draw while cutting inter-node latency in half. For hyperscale data center operators facing grid capacity constraints, optical networking offers an immediate path forward without requiring massive new power plants.',
+          'Commercial deployment is slated to begin in late 2027, with major cloud infrastructure providers already integrating optical backplanes into their next-generation server blueprints.'
+        ]
+      },
+      {
+        id: 'art-102',
+        featured: false,
+        category: 'Science',
+        headline: 'Deep-Ocean Autonomous Gliders Map Vast Hydrothermal Ecosystem Beneath Arctic Ice',
+        summary: 'A fleet of solar-charged, under-ice robotic submersibles has returned high-resolution sonar and chemical profiles of previously uncharted mineral vents teeming with extremophile life.',
+        author: 'Dr. Marcus Thorne',
+        authorRole: 'Senior Science Editor',
+        source: 'The Daily Pulse',
+        timestamp: '3 hours ago',
+        readTime: '5 min read',
+        image: 'https://placehold.co/800x500/064e3b/6ee7b7?text=Arctic+Deep-Sea+Submersible+Survey',
+        imageCaption: 'Sonar bathymetry rendering of the newly discovered hydrothermal spire network.',
+        body: [
+          'Hidden beneath three meters of perennial sea ice along the Gakkel Ridge, an active volcanic seam in the Arctic Ocean has quietly sustained a thriving biological oasis in total darkness.',
+          'Over a four-month winter deployment, six autonomous gliders navigated beneath the ice pack using acoustic beacons, collecting water chemistry samples and mapping towering mineral chimneys up to forty meters tall.',
+          'Marine biologists analyzing the telemetry were astonished to find dense colonies of chemosynthetic tube worms, translucent crustaceans, and novel microbial mats thriving on hydrogen-rich fluids venting from the seafloor.',
+          'Beyond rewriting ecological maps of the polar seabed, scientists note that these high-pressure, low-temperature hydrothermal systems serve as vital terrestrial analogs for exploring the subsurface oceans of icy moons like Europa and Enceladus.'
+        ]
+      },
+      {
+        id: 'art-103',
+        featured: false,
+        category: 'World',
+        headline: 'Nordic & Baltic Nations Finalize Unified Offshore Grid Treaty to Stabilize Regional Power',
+        summary: 'Eight European nations signed a landmark cross-border infrastructure pact establishing interconnected subsea transmission rings to balance wind generation and bolster energy resilience.',
+        author: 'Soren Lindqvist',
+        authorRole: 'European Affairs Bureau',
+        source: 'The Daily Pulse',
+        timestamp: '4 hours ago',
+        readTime: '4 min read',
+        image: 'https://placehold.co/800x500/1e3a8a/93c5fd?text=North+Sea+Subsea+Energy+Grid',
+        imageCaption: 'High-voltage direct current converter station connecting offshore wind arrays to mainland grids.',
+        body: [
+          'Meeting in Copenhagen on Sunday morning, energy ministers from eight Northern European nations ratified the North-Baltic Offshore Grid Pact, creating a shared regulatory and technical framework for subsea high-voltage cables.',
+          'Unlike traditional point-to-point cables that link a single wind farm to one country, the new meshed architecture allows surplus electricity generated during North Sea gales to flow seamlessly toward industrial hubs in Central Europe or pumped-hydro reservoirs in Scandinavia.',
+          'Officials emphasized that the multi-node ring topology also enhances infrastructure security, ensuring that maintenance or disruption along any single subsea corridor can be automatically rerouted within milliseconds.',
+          'Construction on the first hybrid subsea hub is scheduled to break ground next spring, backed by joint sovereign green bonds and private institutional investment.'
+        ]
+      },
+      {
+        id: 'art-104',
+        featured: false,
+        category: 'Culture',
+        headline: 'The Quiet Return of Analog Listening Rooms in Major Global Cities',
+        summary: 'From Tokyo kissaten-inspired lounges in London to minimalist vinyl sanctuaries in Montreal, urbanites are trading algorithmic playlists for communal, distraction-free acoustic spaces.',
+        author: 'Maya Lin-Kowalski',
+        authorRole: 'Culture & Design Critic',
+        source: 'The Daily Pulse',
+        timestamp: '5 hours ago',
+        readTime: '5 min read',
+        image: 'https://placehold.co/800x500/4c1d95/ddd6fe?text=Architectural+Hi-Fi+Listening+Lounge',
+        imageCaption: 'Custom horn speakers and acoustic timber paneling inside a newly opened listening room.',
+        body: [
+          'Step through the heavy walnut doors of a modern listening bar, and the first thing you notice isn’t the vintage vacuum-tube amplifiers or the floor-to-ceiling archive of jazz and ambient records—it is the collective stillness.',
+          'Inspired by post-war Japanese jazz kissa cafés, a wave of architect-designed hi-fi lounges has taken root across London, New York, Seoul, and Berlin. Patrons are politely asked to silence their phones and keep conversation to a whisper while an entire album plays uninterrupted from start to finish.',
+          'Acoustic designers say the movement reflects a growing fatigue with background-noise streaming culture. "When music is infinite and free, it easily becomes wallpaper," notes sound architect Kenji Takahashi. "A dedicated room restores intentionality and shared emotional focus."',
+          'Independent record labels report a corresponding surge in demand for audiophile-grade pressings and archival reissues tailored specifically for high-resolution sound systems.'
+        ]
+      },
+      {
+        id: 'art-105',
+        featured: false,
+        category: 'Business',
+        headline: 'Global Supply Chains Shift Toward Regional Micro-Factories Powered by Modular Robotics',
+        summary: 'Manufacturers are increasingly replacing sprawling overseas mega-plants with nimble, automated regional facilities positioned closer to end consumers.',
+        author: 'David Okafor',
+        authorRole: 'Global Markets Reporter',
+        source: 'The Daily Pulse',
+        timestamp: '6 hours ago',
+        readTime: '6 min read',
+        image: 'https://placehold.co/800x500/7c2d12/fed7aa?text=Automated+Modular+Micro-Factory',
+        imageCaption: 'Reconfigurable robotic assembly cells operating inside a regional manufacturing hub.',
+        body: [
+          'For three decades, global manufacturing followed a single orthodoxy: centralize production in massive facilities to maximize economies of scale, then ship finished goods across oceans. Recent years of freight volatility and shifting trade tariffs have upended that calculus.',
+          'A new quarterly index of industrial capital expenditure reveals that Fortune 500 manufacturers are directing a record share of investment into "micro-factories"—compact, software-defined production sites located within 300 miles of major metropolitan markets.',
+          'Equipped with vision-guided robotic arms and rapid-changeover tooling, a single micro-factory can switch from assembling consumer appliances to medical device housings in under two hours.',
+          'While upfront automation costs remain higher per square foot, executives point to dramatic reductions in inventory holding costs, shipping emissions, and time-to-market as decisive competitive advantages.'
+        ]
+      },
+      {
+        id: 'art-106',
+        featured: false,
+        category: 'Technology',
+        headline: 'Open-Source Browser Engines Gain Momentum as Web Developers Push for Standards Diversity',
+        summary: 'A coalition of independent engineers and privacy foundations is accelerating development on alternative rendering engines to keep the open web resilient.',
+        author: 'Elena Vance',
+        authorRole: 'Chief Technology Correspondent',
+        source: 'The Daily Pulse',
+        timestamp: '8 hours ago',
+        readTime: '4 min read',
+        image: 'https://placehold.co/800x500/1e293b/94a3b8?text=Next-Gen+Web+Rendering+Architecture',
+        imageCaption: 'Performance profiling of multi-threaded layout and CSS rendering pipelines.',
+        body: [
+          'For years, web developers have warned about the risks of browser monoculture, where a single underlying rendering engine dictates how websites behave across desktop and mobile devices.',
+          'That dynamic is beginning to shift. Backed by philanthropic grants and corporate sponsorships, two independent open-source browser engines have passed major milestones in CSS Grid, WebGPU, and modern JavaScript compliance over the past six months.',
+          'Built from the ground up in memory-safe systems languages, these new engines leverage modern multi-core processors to parallelize style calculation and layout painting—delivering noticeably snappier page loads on mid-range hardware.',
+          'Web standards advocates say healthy competition among engines ensures that new web APIs prioritize user privacy, battery efficiency, and long-term interoperability.'
+        ]
+      },
+      {
+        id: 'art-107',
+        featured: false,
+        category: 'Science',
+        headline: 'Precision CRISPR Base Editing Restores Hearing in Landmark Pediatric Clinical Trial',
+        summary: 'Five children born with inherited otoferlin-related deafness gained functional hearing within weeks of a single targeted inner-ear gene therapy infusion.',
+        author: 'Dr. Marcus Thorne',
+        authorRole: 'Senior Science Editor',
+        source: 'The Daily Pulse',
+        timestamp: '10 hours ago',
+        readTime: '5 min read',
+        image: 'https://placehold.co/800x500/0f766e/99f6e4?text=Targeted+Gene+Therapy+Research',
+        imageCaption: 'Fluorescence microscopy showing targeted delivery to cochlear sensory hair cells.',
+        body: [
+          'Clinical geneticists have reported remarkable outcomes from an international Phase 1/2 trial aimed at treating congenital deafness caused by mutations in the OTOF gene, which encodes a protein essential for transmitting sound signals from the ear to the brain.',
+          'Using a dual-vector viral delivery system combined with high-precision base editing, clinicians corrected the single-letter genetic typo directly inside the sensory hair cells of the cochlea without cutting double-stranded DNA.',
+          'Within six weeks of treatment, all five pediatric participants demonstrated measurable auditory brainstem responses and began reacting to speech and environmental sounds. At the six-month follow-up, several participants were able to hold spoken conversations without cochlear implants.',
+          'Researchers plan to expand the trial cohort early next year while exploring whether similar single-dose base-editing protocols can address other inherited sensory conditions.'
+        ]
+      },
+      {
+        id: 'art-108',
+        featured: false,
+        category: 'Culture',
+        headline: 'How Urban Libraries Are Reinventing Themselves as Civic Climate & Maker Sanctuaries',
+        summary: 'Beyond lending books, municipal libraries are installing tool libraries, seed vaults, and clean-air cooling lounges to anchor neighborhood resilience.',
+        author: 'Maya Lin-Kowalski',
+        authorRole: 'Culture & Design Critic',
+        source: 'The Daily Pulse',
+        timestamp: '12 hours ago',
+        readTime: '4 min read',
+        image: 'https://placehold.co/800x500/3f6212/d9f99d?text=Modern+Civic+Library+%26+Maker+Space',
+        imageCaption: 'Daylit timber reading atrium and community repair workshop in a renovated civic library.',
+        body: [
+          'On a brisk Saturday afternoon, the main branch of the public library is bustling—not just with readers browsing stacks, but with residents borrowing thermal imaging cameras, repairing bicycles, and swapping heirloom vegetable seeds.',
+          'Across North America and Europe, civic architects and librarians are reimagining the public library as essential social infrastructure for the twenty-first century. By offering free access to sewing machines, 3D printers, podcast studios, and energy-audit kits, libraries reduce household consumption while fostering neighborhood skill-sharing.',
+          'During extreme summer heatwaves, these same buildings serve as vital, welcoming climate sanctuaries equipped with HEPA air filtration and backup microgrids.',
+          '"Libraries remain one of the very few indoor places in modern cities where you can exist without spending money," says urban sociologist Clara Benitez. "Expanding what communities can borrow makes them indispensable."'
+        ]
+      },
+      {
+        id: 'art-109',
+        featured: false,
+        category: 'Business',
+        headline: 'Sovereign Wealth Funds Pivot Toward Grid-Scale Long-Duration Energy Storage',
+        summary: 'Iron-air and compressed-air storage facilities are attracting billions in institutional capital as renewable penetration crosses critical grid thresholds.',
+        author: 'David Okafor',
+        authorRole: 'Global Markets Reporter',
+        source: 'The Daily Pulse',
+        timestamp: '14 hours ago',
+        readTime: '5 min read',
+        image: 'https://placehold.co/800x500/1e1b4b/c7d2fe?text=Grid-Scale+Long-Duration+Storage',
+        imageCaption: 'Multi-day iron-air battery modules installed adjacent to a regional transmission substation.',
+        body: [
+          'While lithium-ion batteries excel at smoothing out short, four-hour fluctuations on electrical grids, utilities increasingly need storage capable of bridging multi-day lulls in wind and solar output.',
+          'Institutional investors—led by sovereign wealth funds and pension managers—have stepped in to fill that gap, committing over $14 billion this year to long-duration energy storage (LDES) projects capable of discharging continuously for 50 to 100 hours.',
+          'Technologies such as reversible iron-air batteries, thermal rock storage, and closed-loop pumped hydro offer predictable, inflation-linked utility returns over 25-year lifespans using abundant, non-scarce raw materials.',
+          'Energy analysts note that once multi-day storage scales alongside high-voltage transmission, grids can reliably operate on more than 90% carbon-free generation year-round.'
+        ]
+      }
+    ];
+
+    /**
+     * Application State Management
+     */
+    const state = {
+      activeCategory: 'All',
+      searchQuery: '',
+      savedIds: [],
+      activeModalArticleId: null,
+      darkMode: false
+    };
+
+    /**
+     * LocalStorage Keys
+     */
+    const STORAGE_KEYS = {
+      SAVED_ARTICLES: 'daily_pulse_saved_ids_v1',
+      THEME: 'daily_pulse_theme_v1'
+    };
+
+    /**
+     * Initialize Application on DOM Ready
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadSavedArticles();
+      setFormattedHeaderDate();
+      bindEventListeners();
+      renderApp();
+    });
+
+    /**
+     * Set Current Formatted Date in Top Nav
+     */
+    function setFormattedHeaderDate() {
+      const dateEl = document.getElementById('current-date-display');
+      if (!dateEl) return;
+      const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+      dateEl.textContent = new Date().toLocaleDateString('en-US', options);
+    }
+
+    /**
+     * Theme Initialization & Persistence
+     */
+    function initTheme() {
+      try {
+        const storedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        state.darkMode = storedTheme ? storedTheme === 'dark' : prefersDark;
+      } catch (e) {
+        state.darkMode = false;
+      }
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('sun-icon');
+      const moonIcon = document.getElementById('moon-icon');
+
+      if (state.darkMode) {
+        htmlEl.classList.add('dark');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+      } else {
+        htmlEl.classList.remove('dark');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      }
+    }
+
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      try {
+        localStorage.setItem(STORAGE_KEYS.THEME, state.darkMode ? 'dark' : 'light');
+      } catch (e) {
+        // Ignore storage quota/sandbox issues
+      }
+    }
+
+    /**
+     * Load & Persist Bookmarked Article IDs
+     */
+    function loadSavedArticles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SAVED_ARTICLES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.savedIds = parsed;
+          }
+        }
+      } catch (e) {
+        state.savedIds = [];
+      }
+      updateSavedBadges();
+    }
+
+    function persistSavedArticles() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SAVED_ARTICLES, JSON.stringify(state.savedIds));
+      } catch (e) {
+        // Fallback if localStorage is restricted
+      }
+      updateSavedBadges();
+    }
+
+    function isArticleSaved(id) {
+      return state.savedIds.includes(id);
+    }
+
+    function toggleSaveArticle(id, event) {
+      if (event) {
+        event.stopPropagation();
+      }
+      const index = state.savedIds.indexOf(id);
+      if (index === -1) {
+        state.savedIds.unshift(id);
+        showToast('Saved to your Reading List');
+      } else {
+        state.savedIds.splice(index, 1);
+        showToast('Removed from Reading List');
+      }
+
+      persistSavedArticles();
+      renderApp();
+      renderSavedDrawer();
+
+      // Sync modal button state if reader modal is currently open for this article
+      if (state.activeModalArticleId === id) {
+        updateModalBookmarkButton(id);
+      }
+    }
+
+    function clearAllSaved() {
+      state.savedIds = [];
+      persistSavedArticles();
+      renderApp();
+      renderSavedDrawer();
+      if (state.activeModalArticleId) {
+        updateModalBookmarkButton(state.activeModalArticleId);
+      }
+      showToast('Reading List cleared');
+    }
+
+    function updateSavedBadges() {
+      const count = state.savedIds.length;
+      const badge = document.getElementById('saved-count-badge');
+      const drawerPill = document.getElementById('drawer-count-pill');
+      if (badge) badge.textContent = count;
+      if (drawerPill) drawerPill.textContent = count;
+    }
+
+    /**
+     * Category Badge Color Helper
+     */
+    function getCategoryBadgeClasses(category) {
+      const map = {
+        Technology: 'bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 border-blue-200 dark:border-blue-800/60',
+        Science: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60',
+        World: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60',
+        Culture: 'bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300 border-purple-200 dark:border-purple-800/60',
+        Business: 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border-amber-200 dark:border-amber-800/60'
+      };
+      return map[category] || 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300';
+    }
+
+    /**
+     * Filter Articles Based on Active Category & Search Query
+     */
+    function getFilteredArticles() {
+      const query = state.searchQuery.trim().toLowerCase();
+      return ARTICLES_DATA.filter(article => {
+        const matchesCategory = state.activeCategory === 'All' || article.category === state.activeCategory;
+        if (!matchesCategory) return false;
+        if (!query) return true;
+
+        const haystack = `${article.headline} ${article.summary} ${article.author} ${article.category}`.toLowerCase();
+        return haystack.includes(query);
+      });
+    }
+
+    /**
+     * Main Render Pipeline: Hero Section + News Grid + Filter Status
+     */
+    function renderApp() {
+      const filtered = getFilteredArticles();
+      const heroSection = document.getElementById('hero-section');
+      const gridContainer = document.getElementById('articles-grid');
+      const emptyState = document.getElementById('empty-state');
+      const filterBar = document.getElementById('filter-status-bar');
+      const filterText = document.getElementById('filter-status-text');
+      const gridHeading = document.getElementById('grid-heading');
+      const articleCounter = document.getElementById('article-counter');
+
+      const isFiltering = state.activeCategory !== 'All' || state.searchQuery.trim() !== '';
+
+      // Update Filter Status Banner
+      if (isFiltering) {
+        filterBar.classList.remove('hidden');
+        const parts = [];
+        if (state.activeCategory !== 'All') parts.push(`Category: ${state.activeCategory}`);
+        if (state.searchQuery.trim()) parts.push(`Search: "${state.searchQuery.trim()}"`);
+        filterText.textContent = `Filtered by ${parts.join(' • ')} (${filtered.length} ${filtered.length === 1 ? 'story' : 'stories'})`;
+      } else {
+        filterBar.classList.add('hidden');
+      }
+
+      // Handle Empty Results
+      if (filtered.length === 0) {
+        heroSection.innerHTML = '';
+        heroSection.classList.add('hidden');
+        gridContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        articleCounter.textContent = '0 stories';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      // Determine Hero Article vs Grid Articles
+      // Show prominent Hero card when viewing default "All" feed without search, or highlight top match
+      let heroArticle = null;
+      let gridArticles = [];
+
+      if (!isFiltering) {
+        heroArticle = filtered.find(a => a.featured) || filtered[0];
+        gridArticles = filtered.filter(a => a.id !== heroArticle.id);
+        gridHeading.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-600"></span> Latest Briefing`;
+      } else {
+        heroArticle = filtered[0];
+        gridArticles = filtered.slice(1);
+        gridHeading.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-600"></span> ${state.activeCategory === 'All' ? 'Matching Stories' : state.activeCategory + ' Coverage'}`;
+      }
+
+      // Render Hero Story
+      if (heroArticle) {
+        heroSection.classList.remove('hidden');
+        heroSection.innerHTML = buildHeroHTML(heroArticle);
+      } else {
+        heroSection.classList.add('hidden');
+      }
+
+      // Render Article Cards Grid
+      articleCounter.textContent = `${filtered.length} ${filtered.length === 1 ? 'story' : 'stories'}`;
+      gridContainer.innerHTML = gridArticles.map(article => buildCardHTML(article)).join('');
+    }
+
+    /**
+     * Build HTML for the Featured Hero Top Story
+     */
+    function buildHeroHTML(article) {
+      const saved = isArticleSaved(article.id);
+      const badgeClasses = getCategoryBadgeClasses(article.category);
+      const fallbackImg = `https://placehold.co/1200x650/1e293b/f8fafc?text=${encodeURIComponent(article.category + '+Feature')}`;
+
+      return `
+        <article 
+          onclick="openArticleModal('${article.id}')"
+          class="group cursor-pointer rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 grid grid-cols-1 lg:grid-cols-12"
+        >
+          <!-- Visual Image Half -->
+          <div class="lg:col-span-7 relative overflow-hidden bg-slate-100 dark:bg-slate-800 min-h-[240px] sm:min-h-[340px]">
+            <img 
+              src="${article.image}" 
+              alt="${article.headline}"
+              onerror="this.onerror=null;this.src='${fallbackImg}';"
+              class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+            />
+            <div class="absolute top-4 left-4 flex items-center gap-2">
+              <span class="px-3 py-1 rounded-xl text-xs font-bold uppercase tracking-wider bg-slate-950/80 text-white backdrop-blur-md">
+                Top Story
+              </span>
+              <span class="px-3 py-1 rounded-xl text-xs font-bold uppercase tracking-wider border ${badgeClasses} backdrop-blur-md">
+                ${article.category}
+              </span>
+            </div>
+          </div>
+
+          <!-- Editorial Content Half -->
+          <div class="lg:col-span-5 p-6 sm:p-8 lg:p-9 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                  Featured Briefing
+                </span>
+                <button 
+                  onclick="toggleSaveArticle('${article.id}', event)"
+                  aria-label="${saved ? 'Remove bookmark' : 'Save article'}"
+                  title="${saved ? 'Saved in Reading List' : 'Save to Reading List'}"
+                  class="p-2 rounded-xl transition-colors ${saved ? 'bg-brand-50 text-brand-600 dark:bg-brand-950 dark:text-brand-400' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800'}"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <h1 class="font-serif text-2xl sm:text-3xl font-bold leading-snug text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors mb-3.5">
+                ${article.headline}
+              </h1>
+
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3 mb-6">
+                ${article.summary}
+              </p>
+            </div>
+
+            <!-- Metadata Footer -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-slate-900 dark:bg-slate-700 text-white font-bold flex items-center justify-center text-xs">
+                  ${getInitials(article.author)}
+                </div>
+                <div>
+                  <div class="font-semibold text-slate-900 dark:text-slate-200">${article.author}</div>
+                  <div>${article.timestamp}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium text-slate-700 dark:text-slate-300">
+                ${article.readTime}
+              </span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * Build HTML for a Standard Grid Article Card
+     */
+    function buildCardHTML(article) {
+      const saved = isArticleSaved(article.id);
+      const badgeClasses = getCategoryBadgeClasses(article.category);
+      const fallbackImg = `https://placehold.co/800x500/1e293b/f8fafc?text=${encodeURIComponent(article.category)}`;
+
+      return `
+        <article 
+          onclick="openArticleModal('${article.id}')"
+          class="group cursor-pointer flex flex-col justify-between rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+        >
+          <div>
+            <!-- Card Thumbnail -->
+            <div class="relative h-48 overflow-hidden bg-slate-100 dark:bg-slate-800">
+              <img 
+                src="${article.image}" 
+                alt="${article.headline}"
+                onerror="this.onerror=null;this.src='${fallbackImg}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider border ${badgeClasses} backdrop-blur-md">
+                ${article.category}
+              </span>
+              <button 
+                onclick="toggleSaveArticle('${article.id}', event)"
+                aria-label="${saved ? 'Remove bookmark' : 'Save article'}"
+                title="${saved ? 'Saved in Reading List' : 'Save to Reading List'}"
+                class="absolute top-3 right-3 p-2 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-sm transition-colors ${saved ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Card Copy -->
+            <div class="p-5">
+              <h3 class="font-serif text-xl font-bold leading-snug text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors mb-2.5">
+                ${article.headline}
+              </h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
+                ${article.summary}
+              </p>
+            </div>
+          </div>
+
+          <!-- Card Footer Metadata -->
+          <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div class="truncate">
+              <span class="font-semibold text-slate-800 dark:text-slate-200">${article.author}</span>
+              <span class="mx-1">&bull;</span>
+              <span>${article.timestamp}</span>
+            </div>
+            <span class="shrink-0 font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+              ${article.readTime}
+            </span>
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * Interactive Article Reader Modal Logic
+     */
+    function openArticleModal(articleId) {
+      const article = ARTICLES_DATA.find(a => a.id === articleId);
+      if (!article) return;
+
+      state.activeModalArticleId = articleId;
+
+      const modal = document.getElementById('reader-modal');
+      const categoryPill = document.getElementById('modal-category-pill');
+      const headlineEl = document.getElementById('modal-headline');
+      const summaryEl = document.getElementById('modal-summary');
+      const avatarEl = document.getElementById('modal-author-avatar');
+      const authorNameEl = document.getElementById('modal-author-name');
+      const authorRoleEl = document.getElementById('modal-author-role');
+      const timestampEl = document.getElementById('modal-timestamp');
+      const readtimeEl = document.getElementById('modal-readtime');
+      const imageEl = document.getElementById('modal-image');
+      const captionEl = document.getElementById('modal-caption');
+      const bodyEl = document.getElementById('modal-body');
+
+      // Populate Modal Content
+      categoryPill.textContent = article.category;
+      categoryPill.className = `px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border ${getCategoryBadgeClasses(article.category)}`;
+      headlineEl.textContent = article.headline;
+      summaryEl.textContent = article.summary;
+      avatarEl.textContent = getInitials(article.author);
+      authorNameEl.textContent = article.author;
+      authorRoleEl.textContent = `${article.authorRole} • ${article.source}`;
+      timestampEl.textContent = article.timestamp;
+      readtimeEl.textContent = article.readTime;
+
+      const fallbackImg = `https://placehold.co/1200x650/1e293b/f8fafc?text=${encodeURIComponent(article.category)}`;
+      imageEl.src = article.image;
+      imageEl.alt = article.headline;
+      imageEl.onerror = function() { this.onerror = null; this.src = fallbackImg; };
+      captionEl.textContent = article.imageCaption || article.headline;
+
+      bodyEl.innerHTML = article.body.map(paragraph => `<p>${paragraph}</p>`).join('');
+
+      updateModalBookmarkButton(articleId);
+
+      // Show Modal & Prevent Background Scroll
+      modal.classList.remove('hidden');
+      modal.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeArticleModal() {
+      const modal = document.getElementById('reader-modal');
+      modal.classList.add('hidden');
+      state.activeModalArticleId = null;
+      document.body.style.overflow = '';
+    }
+
+    function updateModalBookmarkButton(articleId) {
+      const saved = isArticleSaved(articleId);
+      const btn = document.getElementById('modal-bookmark-btn');
+      const icon = document.getElementById('modal-bookmark-icon');
+      const label = document.getElementById('modal-bookmark-label');
+
+      if (saved) {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 text-white transition-colors';
+        icon.setAttribute('fill', 'currentColor');
+        label.textContent = 'Saved';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors';
+        icon.setAttribute('fill', 'none');
+        label.textContent = 'Save';
+      }
+    }
+
+    /**
+     * Saved Articles Slide-Over Drawer Logic
+     */
+    function openSavedDrawer() {
+      renderSavedDrawer();
+      const drawer = document.getElementById('saved-drawer');
+      const backdrop = document.getElementById('saved-drawer-backdrop');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawer.classList.remove('translate-x-full');
+      });
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSavedDrawer() {
+      const drawer = document.getElementById('saved-drawer');
+      const backdrop = document.getElementById('saved-drawer-backdrop');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        if (!state.activeModalArticleId) {
+          document.body.style.overflow = '';
+        }
+      }, 280);
+    }
+
+    function renderSavedDrawer() {
+      const listContainer = document.getElementById('saved-articles-list');
+      const footer = document.getElementById('saved-drawer-footer');
+
+      const savedArticles = state.savedIds
+        .map(id => ARTICLES_DATA.find(a => a.id === id))
+        .filter(Boolean);
+
+      if (savedArticles.length === 0) {
+        footer.classList.add('hidden');
+        listContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Your Reading List is Empty</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
+              Tap the bookmark icon on any story to save it here for offline or later reading.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      footer.classList.remove('hidden');
+      listContainer.innerHTML = savedArticles.map(article => `
+        <div 
+          onclick="closeSavedDrawer(); openArticleModal('${article.id}');"
+          class="group cursor-pointer p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 transition-colors flex gap-3.5 items-start"
+        >
+          <img 
+            src="${article.image}" 
+            alt="" 
+            onerror="this.onerror=null;this.src='https://placehold.co/200x200/1e293b/f8fafc?text=News';"
+            class="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-200 dark:bg-slate-700"
+          />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                ${article.category}
+              </span>
+              <button 
+                onclick="toggleSaveArticle('${article.id}', event)"
+                title="Remove from saved"
+                aria-label="Remove from saved"
+                class="text-slate-400 hover:text-rose-500 p-1 rounded-lg transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                </svg>
+              </button>
+            </div>
+            <h4 class="font-serif text-sm font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 line-clamp-2 leading-snug mb-1">
+              ${article.headline}
+            </h4>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">
+              ${article.author} &bull; ${article.readTime}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Copy Article Summary/Link using iframe-safe execCommand fallback
+     */
+    function shareActiveArticle() {
+      const article = ARTICLES_DATA.find(a => a.id === state.activeModalArticleId);
+      if (!article) return;
+
+      const shareText = `${article.headline} — Read on The Daily Pulse`;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = shareText;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Headline copied to clipboard');
+      } catch (err) {
+        showToast('Ready to share');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    /**
+     * Toast Feedback Helper
+     */
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      if (toastTimeout) clearTimeout(toastTimeout);
+
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    /**
+     * Utility: Extract Author Initials
+     */
+    function getInitials(name) {
+      return name
+        .replace(/^Dr\.\s+/i, '')
+        .split(' ')
+        .map(part => part[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
+    }
+
+    /**
+     * Set Active Category Tab Styling & State
+     */
+    function selectCategory(category) {
+      state.activeCategory = category;
+
+      document.querySelectorAll('.category-tab').forEach(tab => {
+        const isMatch = tab.dataset.category === category;
+        if (isMatch) {
+          tab.className = 'category-tab active px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm';
+        } else {
+          tab.className = 'category-tab px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800';
+        }
+      });
+
+      renderApp();
+    }
+
+    /**
+     * Reset All Search & Category Filters
+     */
+    function resetFilters() {
+      state.searchQuery = '';
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('clear-search-btn');
+      searchInput.value = '';
+      clearBtn.classList.add('hidden');
+      selectCategory('All');
+    }
+
+    /**
+     * Bind All Interactive Event Listeners
+     */
+    function bindEventListeners() {
+      // Theme Toggle
+      document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
+
+      // Logo Reset
+      document.getElementById('logo-reset').addEventListener('click', (e) => {
+        e.preventDefault();
+        resetFilters();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Category Tabs
+      document.querySelectorAll('.category-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          selectCategory(tab.dataset.category);
+        });
+      });
+
+      // Search Input & Clear Button
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        if (state.searchQuery.length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+        } else {
+          clearSearchBtn.classList.add('hidden');
+        }
+        renderApp();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        searchInput.focus();
+        renderApp();
+      });
+
+      // Filter Reset Buttons
+      document.getElementById('reset-filters-btn').addEventListener('click', resetFilters);
+      document.getElementById('empty-reset-btn').addEventListener('click', resetFilters);
+
+      // Reader Modal Controls
+      document.getElementById('close-modal-btn').addEventListener('click', closeArticleModal);
+      document.getElementById('reader-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'reader-modal') {
+          closeArticleModal();
+        }
+      });
+      document.getElementById('modal-bookmark-btn').addEventListener('click', () => {
+        if (state.activeModalArticleId) {
+          toggleSaveArticle(state.activeModalArticleId);
+        }
+      });
+      document.getElementById('modal-share-btn').addEventListener('click', shareActiveArticle);
+
+      // Saved Articles Drawer Controls
+      document.getElementById('open-saved-btn').addEventListener('click', openSavedDrawer);
+      document.getElementById('close-drawer-btn').addEventListener('click', closeSavedDrawer);
+      document.getElementById('saved-drawer-backdrop').addEventListener('click', closeSavedDrawer);
+      document.getElementById('clear-all-saved-btn').addEventListener('click', clearAllSaved);
+
+      // Global Escape Key Handler for Modal & Drawer
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (state.activeModalArticleId) {
+            closeArticleModal();
+          } else if (!document.getElementById('saved-drawer').classList.contains('translate-x-full')) {
+            closeSavedDrawer();
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
